@@ -52,5 +52,5 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Build UI image
-        run: docker build -t notes-ui ./apps/ui
+        run: docker build -t notes-ui .
         working-directory: apps/ui
