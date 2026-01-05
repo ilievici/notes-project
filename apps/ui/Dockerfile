@@ -1,5 +1,5 @@
 # Build stage
-FROM node:20.12.2-alpine3.19 AS build
+FROM node:23.3.0-alpine3.19 AS build
 WORKDIR /app
 
 COPY package.json package-lock.json ./
