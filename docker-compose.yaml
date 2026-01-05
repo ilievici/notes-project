@@ -1,0 +1,39 @@
+services:
+  ui:
+    build:
+      context: ./apps/ui
+      dockerfile: Dockerfile
+    container_name: notes-ui
+    ports:
+      - "5000:80"
+    environment:
+      API_BASE_URL: http://localhost:5001
+      API_HEADER_NAME: X-AuthApiKey
+      API_KEY: docker-compose-api-key
+    depends_on:
+      - api
+
+  api:
+    build:
+      context: ./apps/api
+      dockerfile: src/Notes.Api/Dockerfile
+    container_name: notes-api
+    ports:
+      - "5001:8080"
+    environment:
+      ConnectionStrings__Default: Host=db;Port=5432;Database=notes_db;Username=notes_user;Password=notes_password
+      SwaggerConfig__Enabled: "true"
+      ApiKeyConfig_HeaderName: "X-AuthApiKey"
+      ApiKeyConfig__Keys_0: "docker-compose-api-key"
+    depends_on:
+      - db
+
+  db:
+    image: postgres:16
+    container_name: notes-db
+    environment:
+      POSTGRES_USER: notes_user
+      POSTGRES_PASSWORD: notes_password
+      POSTGRES_DB: notes_db
+    volumes:
+      - .data:/var/lib/postgresql/data
