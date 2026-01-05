@@ -48,8 +48,10 @@ if (args.Contains("-migrate"))
 {
     app.UpgradeDatabase();
 }
-
-await app.RunAsync();
+else
+{
+    await app.RunAsync();
+}
 
 /// <summary>
 /// The entry point for integration tests.
