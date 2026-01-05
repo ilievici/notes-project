@@ -1,0 +1,56 @@
+name: Build UI
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - apps/ui/**
+      - .github/workflows/ui.yml
+  pull_request:
+    paths:
+      - apps/ui/**
+      - .github/workflows/ui.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build UI
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: apps/ui
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: apps/ui/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+  
+  docker:
+    name: Build Docker Image
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build UI image
+        run: docker build -t notes-ui ./apps/ui
+        working-directory: apps/ui
