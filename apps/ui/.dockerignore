@@ -1,0 +1,14 @@
+dist
+node_modules
+.github
+.git
+.vs
+cypress
+Dockerfile
+
+# Environment (contains sensitive data)
+.env
+.env.local
+
+# Local files
+en.json

@@ -1,0 +1,338 @@
+openapi: 3.0.4
+info:
+  title: Note API
+  description: Note API OpenAPI Specification
+  version: 1.0.0
+servers:
+- url: http://localhost:8080
+paths:
+  "/api/lanes":
+    get:
+      tags:
+      - Lanes
+      summary: Get all lanes
+      description: Retrieves all lanes ordered by their display order.
+      operationId: GetAllLanes
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/LaneResponse"
+        '500':
+          description: Internal Server Error
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/ProblemDetails"
+    post:
+      tags:
+      - Lanes
+      summary: Create lane
+      description: Creates a new lane.
+      operationId: CreateLane
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/CreateLaneRequest"
+        required: true
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/LaneResponse"
+        '400':
+          description: Bad Request
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/ProblemDetails"
+        '500':
+          description: Internal Server Error
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/ProblemDetails"
+  "/api/lanes/{id}":
+    delete:
+      tags:
+      - Lanes
+      summary: Delete lane
+      description: Deletes a lane if it has no active notes.
+      operationId: DeleteLane
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: No Content
+        '409':
+          description: Conflict
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/ProblemDetails"
+        '500':
+          description: Internal Server Error
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/ProblemDetails"
+  "/api/notes":
+    get:
+      tags:
+      - Notes
+      summary: Get all notes
+      description: Retrieves all notes that are not deleted.
+      operationId: GetAllNotes
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/NoteResponse"
+        '500':
+          description: Internal Server Error
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/ProblemDetails"
+    post:
+      tags:
+      - Notes
+      summary: Create note
+      description: Creates a new note.
+      operationId: CreateNote
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/CreateNoteRequest"
+        required: true
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/NoteResponse"
+        '400':
+          description: Bad Request
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/ProblemDetails"
+        '500':
+          description: Internal Server Error
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/ProblemDetails"
+  "/api/notes/{id}":
+    patch:
+      tags:
+      - Notes
+      summary: Update note
+      description: Updates an existing note.
+      operationId: UpdateNote
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/UpdateNoteRequest"
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/NoteResponse"
+        '400':
+          description: Bad Request
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/ProblemDetails"
+        '404':
+          description: Not Found
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/ProblemDetails"
+        '500':
+          description: Internal Server Error
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/ProblemDetails"
+components:
+  schemas:
+    CreateLaneRequest:
+      required:
+      - name
+      type: object
+      properties:
+        name:
+          maxLength: 100
+          minLength: 1
+          type: string
+          description: Gets or sets the name of the lane.
+      additionalProperties: false
+      description: Request model for creating a new lane.
+    CreateNoteRequest:
+      required:
+      - content
+      type: object
+      properties:
+        content:
+          minLength: 1
+          type: string
+          description: Gets or sets the content of the note.
+        tags:
+          type: array
+          items:
+            type: string
+          description: Gets or sets the tags associated with the note.
+          nullable: true
+      additionalProperties: false
+      description: Request model for creating a new note.
+    LaneResponse:
+      required:
+      - id
+      - name
+      - order
+      type: object
+      properties:
+        id:
+          type: string
+          description: Gets or sets the unique identifier for the lane.
+        name:
+          type: string
+          description: Gets or sets the name of the lane.
+        order:
+          type: integer
+          description: Gets or sets the display order of the lane.
+          format: int32
+      additionalProperties: false
+      description: Response model for a lane.
+    NoteResponse:
+      required:
+      - content
+      - id
+      - isDeleted
+      - laneId
+      - position
+      - status
+      - tags
+      type: object
+      properties:
+        id:
+          type: string
+          description: Gets or sets the unique identifier for the note.
+        content:
+          type: string
+          description: Gets or sets the content of the note.
+        laneId:
+          type: string
+          description: Gets or sets the ID of the lane this note belongs to.
+        status:
+          type: string
+          description: Gets or sets the status of the note.
+        tags:
+          type: array
+          items:
+            type: string
+          description: Gets or sets the tags associated with the note.
+        position:
+          type: integer
+          description: Gets or sets the position of the note within the lane.
+          format: int32
+        isDeleted:
+          type: boolean
+          description: Gets or sets whether the note is soft deleted.
+        createdAt:
+          type: string
+          description: Gets or sets the timestamp when the note was created.
+          format: date-time
+          nullable: true
+        updatedAt:
+          type: string
+          description: Gets or sets the timestamp when the note was last updated.
+          format: date-time
+          nullable: true
+      additionalProperties: false
+      description: Response model for a note.
+    ProblemDetails:
+      type: object
+      properties:
+        type:
+          type: string
+          nullable: true
+        title:
+          type: string
+          nullable: true
+        status:
+          type: integer
+          format: int32
+          nullable: true
+        detail:
+          type: string
+          nullable: true
+        instance:
+          type: string
+          nullable: true
+      additionalProperties: {}
+    UpdateNoteRequest:
+      type: object
+      properties:
+        content:
+          maxLength: 5000
+          type: string
+          description: Gets or sets the content of the note.
+          nullable: true
+        laneId:
+          type: string
+          description: Gets or sets the ID of the lane this note belongs to.
+          nullable: true
+        status:
+          pattern: "^(active|closed|archived)$"
+          type: string
+          description: Gets or sets the status of the note.
+          nullable: true
+        tags:
+          type: array
+          items:
+            type: string
+          description: Gets or sets the tags associated with the note.
+          nullable: true
+      additionalProperties: false
+      description: Request model for updating a note.
+  securitySchemes:
+    apiKeyAuth:
+      type: apiKey
+      description: 'To authorize use the X-AuthApiKey header name. Example: ''X-AuthApiKey
+        <<API-KEY>>'''
+      name: X-AuthApiKey
+      in: header
+tags:
+- name: Lanes
+- name: Notes
