@@ -44,7 +44,10 @@ if (useOpenTelemetry)
     app.UseOpenTelemetryPrometheusScrapingEndpoint();
 }
 
-app.UpgradeDatabase();
+if (args.Contains("-migrate"))
+{
+    app.UpgradeDatabase();
+}
 
 await app.RunAsync();
 

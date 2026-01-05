@@ -5,4 +5,5 @@
 
 using System.Diagnostics.CodeAnalysis;
 
-[assembly: SuppressMessage("Naming", "CA1707:Identifiers should not contain underscores", Justification = "Microsoft indicates this is not necessary for test code")]
+[assembly: SuppressMessage("Naming", "CA1707:Identifiers should not contain underscores",
+    Justification = "Microsoft indicates this is not necessary for test code")]

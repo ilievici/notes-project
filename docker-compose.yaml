@@ -13,6 +13,18 @@ services:
     depends_on:
       - api
 
+  api-migrate:
+    build:
+      context: ./apps/api
+      dockerfile: src/Notes.Api/Dockerfile
+    container_name: notes-api-migrate
+    command: ["dotnet", "Notes.Api.dll", "-migrate"]
+    environment:
+      ConnectionStrings__Default: Host=db;Port=5432;Database=notes_db;Username=notes_user;Password=notes_password
+    depends_on:
+      - db
+    restart: "no"
+    
   api:
     build:
       context: ./apps/api
