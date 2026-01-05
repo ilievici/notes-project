@@ -1,0 +1,18 @@
+#!/bin/sh
+. "$(dirname "$0")/_/husky.sh"
+
+echo "Running pre-push checks..."
+
+if [ -d "apps/ui" ]; then
+  echo "Checking UI..."
+  cd apps/ui || exit 1
+  npx biome check .
+  cd - > /dev/null || exit 1
+fi
+
+if [ -d "apps/api" ]; then
+  echo "Building API..."
+  dotnet build apps/api/Notes.Api.csproj
+fi
+
+echo "Pre-push checks passed."
