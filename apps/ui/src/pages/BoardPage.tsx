@@ -53,25 +53,41 @@ export default function BoardPage() {
     const noteId = String(active.id);
     const overId = String(over.id);
 
+    const note = notes.find((n) => n.id === noteId);
+    if (!note) return;
+
+    let targetLaneId: string | null = null;
+    let targetIndex = 0;
+
     const overNote = visibleNotes.find((n) => n.id === overId);
+
     if (overNote) {
-      const targetLaneId = overNote.laneId;
+      targetLaneId = overNote.laneId;
+
       const laneNotes = visibleNotes
         .filter((n) => n.laneId === targetLaneId)
         .sort((a, b) => a.position - b.position);
 
-      const targetIndex = laneNotes.findIndex((n) => n.id === overNote.id);
-      actions.moveNote(noteId, targetLaneId, targetIndex);
-      return;
+      targetIndex = laneNotes.findIndex((n) => n.id === overNote.id);
     }
 
     if (overId.startsWith("lane:")) {
-      const targetLaneId = overId.replace("lane:", "");
+      targetLaneId = overId.replace("lane:", "");
+
       const laneNotes = visibleNotes
         .filter((n) => n.laneId === targetLaneId)
         .sort((a, b) => a.position - b.position);
 
-      actions.moveNote(noteId, targetLaneId, laneNotes.length);
+      targetIndex = laneNotes.length;
+    }
+
+    if (!targetLaneId) return;
+
+    // UI move (optimistic)
+    actions.moveNote(noteId, targetLaneId, targetIndex);
+
+    if (note.laneId !== targetLaneId) {
+      actions.updateNote(noteId, { laneId: targetLaneId });
     }
   };
 
