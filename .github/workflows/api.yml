@@ -27,9 +27,6 @@ jobs:
       run:
         working-directory: apps/api
 
-    outputs:
-      docker_tag: ${{ steps.docker_tag.outputs.tag }}
-
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -51,17 +48,6 @@ jobs:
 
       - name: Publish
         run: dotnet publish -c Release -o app/
-
-      - name: Determine Docker tag
-        id: docker_tag
-        run: |
-          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
-            echo "tag=pr-${{ github.event.pull_request.number }}" >> $GITHUB_OUTPUT
-          elif [[ "${{ github.ref }}" == refs/tags/* ]]; then
-            echo "tag=${{ github.ref_name }}" >> $GITHUB_OUTPUT
-          else
-            echo "tag=$(echo ${{ github.sha }} | cut -c1-7)" >> $GITHUB_OUTPUT
-          fi
 
   docker:
     name: Build Docker Image
