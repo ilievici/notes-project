@@ -19,6 +19,7 @@ public class LaneService(
         logger.LogInformation("Fetching all lanes");
 
         var lanes = await context.Lanes
+            .Where(n => !n.IsDeleted)
             .OrderBy(l => l.Order)
             .AsNoTracking()
             .Select(l => new LaneResponse
@@ -46,7 +47,8 @@ public class LaneService(
         {
             Id = Guid.NewGuid().ToString(),
             Name = request.Name,
-            Order = maxOrder + 1
+            Order = maxOrder + 1,
+            IsDeleted = false
         };
 
         context.Lanes.Add(lane);
@@ -85,7 +87,7 @@ public class LaneService(
             return false;
         }
 
-        context.Lanes.Remove(lane);
+        lane.IsDeleted = true;
         await context.SaveChangesAsync(cancellationToken);
 
         logger.LogInformation("Successfully deleted lane with ID: {LaneId}", laneId);

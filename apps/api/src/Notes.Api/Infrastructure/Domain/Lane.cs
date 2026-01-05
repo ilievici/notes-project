@@ -27,6 +27,11 @@ public class Lane
     public required int Order { get; set; }
 
     /// <summary>
+    /// Gets or sets whether the lane is deleted.
+    /// </summary>
+    public bool IsDeleted { get; set; }
+
+    /// <summary>
     /// Navigation property for notes in this lane.
     /// </summary>
     public ICollection<Note> Notes { get; set; } = [];
